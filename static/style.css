@@ -1,0 +1,165 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f7f6;
+    color: #263238;
+    line-height: 1.6;
+}
+
+header {
+    background: #123c32;
+    color: white;
+    text-align: center;
+    padding: 28px 15px;
+}
+
+header h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #d5e8df;
+}
+
+#userSection {
+    margin-top: 18px;
+}
+
+main {
+    width: 90%;
+    max-width: 900px;
+    margin: 30px auto;
+}
+
+section {
+    background: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+h2 {
+    color: #17634f;
+    margin-bottom: 18px;
+}
+
+h3 {
+    margin: 15px 0;
+    color: #245c4d;
+}
+
+input,
+select {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0 16px;
+    border: 1px solid #ccd5d1;
+    border-radius: 6px;
+    font-size: 15px;
+    background: white;
+}
+
+label {
+    font-weight: bold;
+    display: block;
+    margin-top: 12px;
+}
+
+button {
+    background: #16805f;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    margin: 6px 4px 6px 0;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #105c45;
+}
+
+button:disabled {
+    background: #999;
+    cursor: not-allowed;
+}
+
+#slotsContainer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.slot-button {
+    min-width: 90px;
+}
+
+.slot-button.selected {
+    background: #123c32;
+    outline: 3px solid #a5d6bd;
+}
+
+.slot-button.booked {
+    background: #b94b4b;
+    cursor: not-allowed;
+}
+
+#quoteSection {
+    background: #f0f8f4;
+    padding: 18px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+#quoteDetails {
+    margin: 12px 0;
+}
+
+#message {
+    padding: 12px;
+    margin: 15px 0;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+#message:empty {
+    display: none;
+}
+
+footer {
+    background: #123c32;
+    color: white;
+    text-align: center;
+    padding: 18px;
+    margin-top: 40px;
+}
+
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 23px;
+    }
+
+    main {
+        width: 95%;
+        margin: 15px auto;
+    }
+
+    section {
+        padding: 16px;
+    }
+
+    button {
+        max-width: 100%;
+    }
+}

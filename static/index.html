@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aadukalam Sports Arena</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Aadukalam Sports Arena</h1>
+        <p>Book your favourite sports court easily!</p>
+        <div id="userSection">
+            <button id="showLogin">Login</button>
+            <button id="showRegister">Register</button>
+        </div>
+    </header>
+
+    <main>
+        <section id="authSection">
+            <h2>Welcome to Aadukalam</h2>
+
+            <div id="loginForm">
+                <h3>Login</h3>
+                <form id="loginFormElement">
+                    <input type="email" id="loginEmail" placeholder="Email" required>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                    <button type="submit">Login</button>
+                </form>
+            </div>
+
+            <div id="registerForm">
+                <h3>Create Account</h3>
+                <form id="registerFormElement">
+                    <input type="text" id="registerName" placeholder="Full name" required>
+                    <input type="email" id="registerEmail" placeholder="Email" required>
+                    <input type="password" id="registerPassword" placeholder="Password" required>
+                    <button type="submit">Register</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="bookingSection" hidden>
+            <h2>Book Your Sports Court</h2>
+
+            <label for="sportSelect">Select Sport</label>
+            <select id="sportSelect">
+                <option value="">Choose a sport</option>
+                <option value="Football">Football</option>
+                <option value="Badminton">Badminton</option>
+                <option value="Cricket">Cricket</option>
+            </select>
+
+            <label for="courtSelect">Select Court</label>
+            <select id="courtSelect">
+                <option value="">Choose a court</option>
+            </select>
+
+            <label for="bookingDate">Select Date</label>
+            <input type="date" id="bookingDate">
+
+            <div id="slotsSection">
+                <h3>Available Time Slots</h3>
+                <div id="slotsContainer"></div>
+            </div>
+
+            <label for="duration">Duration</label>
+            <select id="duration">
+                <option value="1">1 Hour</option>
+                <option value="2">2 Hours</option>
+                <option value="3">3 Hours</option>
+            </select>
+
+            <div id="quoteSection">
+                <h3>Price Details</h3>
+                <div id="quoteDetails">Select a court and time slot to view the price.</div>
+                <button id="getQuote">Get Price</button>
+                <button id="confirmBooking">Confirm Booking</button>
+            </div>
+        </section>
+
+        <section id="myBookingsSection" hidden>
+            <h2>My Bookings</h2>
+            <div id="myBookings"></div>
+        </section>
+
+        <section id="staffSection" hidden>
+            <h2>Staff Booking Management</h2>
+            <label for="staffDate">Select Date</label>
+            <input type="date" id="staffDate">
+            <button id="loadStaffBookings">View Bookings</button>
+            <div id="staffBookings"></div>
+        </section>
+
+        <p id="message" role="status"></p>
+
+        <button id="logoutButton" hidden>Logout</button>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Aadukalam Sports Arena. All rights reserved.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
