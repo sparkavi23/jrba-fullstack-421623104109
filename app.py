@@ -1,10 +1,17 @@
 
+"""
+Aadukalam Sports Arena - Flask Backend
+"""
+
+import os
+import sqlite3
+
+from datetime import datetime
 from flask import Flask, jsonify, request, session
 from werkzeug.security import generate_password_hash, check_password_hash
-from datetime import datetime
+
 from pricing import calculate_price
-import sqlite3
-import os
+from init_db import init_db, DATABASE
 
 
 # --------------------------------------------------
@@ -24,18 +31,17 @@ app.secret_key = os.environ.get(
 
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATABASE = os.path.join(BASE_DIR, "jrba.db")
+app.config["SESSION_COOKIE_SECURE"] = (
+    os.environ.get("RENDER") == "true"
+)
 
 
 # --------------------------------------------------
-# HOME PAGE
+# DATABASE INITIALIZATION
 # --------------------------------------------------
 
-@app.route("/", methods=["GET"])
-def home():
-    return app.send_static_file("index.html")
+# Ensure tables exist before serving requests.
+init_db()
 
 
 # --------------------------------------------------
@@ -43,8 +49,9 @@ def home():
 # --------------------------------------------------
 
 def get_db_connection():
-    conn = sqlite3.connect(DATABASE)
+    conn = sqlite3.connect(DATABASE, timeout=30)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 
@@ -57,10 +64,22 @@ def validate_date(play_date):
         return False
 
     try:
-        parsed_date = datetime.strptime(play_date, "%Y-%m-%d")
+        parsed_date = datetime.strptime(
+            play_date, "%Y-%m-%d"
+        )
         return parsed_date.strftime("%Y-%m-%d") == play_date
+
     except ValueError:
         return False
+
+
+# --------------------------------------------------
+# HOME PAGE
+# --------------------------------------------------
+
+@app.route("/", methods=["GET"])
+def home():
+    return app.send_static_file("index.html")
 
 
 # --------------------------------------------------
@@ -69,10 +88,36 @@ def validate_date(play_date):
 
 @app.route("/api/health", methods=["GET"])
 def health_check():
-    return jsonify({
-        "status": "success",
-        "message": "JRBA API is running"
-    }), 200
+    conn = get_db_connection()
+
+    try:
+        tables = conn.execute("""
+            SELECT name
+            FROM sqlite_master
+            WHERE type = 'table'
+        """).fetchall()
+
+        table_names = {row["name"] for row in tables}
+
+        required = {"users", "courts", "bookings"}
+        database_ready = required.issubset(table_names)
+
+        if not database_ready:
+            return jsonify({
+                "status": "error",
+                "message": "Database tables are missing",
+                "tables": sorted(table_names)
+            }), 500
+
+        return jsonify({
+            "status": "success",
+            "message": "JRBA API is running",
+            "database": "connected",
+            "tables": sorted(table_names)
+        }), 200
+
+    finally:
+        conn.close()
 
 
 # --------------------------------------------------
@@ -274,6 +319,13 @@ def register():
             "status": "error",
             "message": "Email already registered"
         }), 409
+
+    except sqlite3.Error:
+        app.logger.exception("Registration database error")
+        return jsonify({
+            "status": "error",
+            "message": "Database error during registration"
+        }), 500
 
     finally:
         conn.close()
@@ -618,6 +670,7 @@ def create_booking():
 
     except sqlite3.Error:
         conn.rollback()
+        app.logger.exception("Booking database error")
 
         return jsonify({
             "status": "error",
@@ -805,6 +858,7 @@ def cancel_booking(booking_id):
 
     except sqlite3.Error:
         conn.rollback()
+        app.logger.exception("Cancellation database error")
 
         return jsonify({
             "status": "error",
