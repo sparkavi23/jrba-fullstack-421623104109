@@ -1,6 +1,7 @@
+
 """
 Initialize the Aadukalam Sports Arena SQLite database.
-Uses the same jrba.db path as app.py.
+Creates and verifies users, courts, and bookings tables.
 """
 
 import os
@@ -11,9 +12,13 @@ DATABASE = os.path.join(BASE_DIR, "jrba.db")
 
 
 def init_db():
+    os.makedirs(BASE_DIR, exist_ok=True)
+
     conn = sqlite3.connect(DATABASE)
+
     try:
         conn.execute("PRAGMA foreign_keys = ON")
+
         conn.executescript("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -47,25 +52,58 @@ def init_db():
             FOREIGN KEY (court_id) REFERENCES courts(id)
         );
 
-        CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+        CREATE INDEX IF NOT EXISTS idx_users_email
+            ON users(email);
+
         CREATE INDEX IF NOT EXISTS idx_bookings_court_date
             ON bookings(court_id, play_date, status);
-        CREATE INDEX IF NOT EXISTS idx_bookings_user ON bookings(user_id);
+
+        CREATE INDEX IF NOT EXISTS idx_bookings_user
+            ON bookings(user_id);
         """)
 
-        # Court details visible in the supplied screenshot.
+        # Insert default court if it does not already exist.
         conn.execute("""
             INSERT OR IGNORE INTO courts
                 (name, sport, price_per_hour, is_active)
             VALUES (?, ?, ?, 1)
         """, ("Turf A (5-a-side)", "Football", 1200))
 
+        # Verify required tables.
+        tables = conn.execute("""
+            SELECT name
+            FROM sqlite_master
+            WHERE type = 'table'
+        """).fetchall()
+
+        table_names = {row[0] for row in tables}
+
+        required_tables = {
+            "users",
+            "courts",
+            "bookings"
+        }
+
+        missing_tables = required_tables - table_names
+
+        if missing_tables:
+            raise RuntimeError(
+                f"Missing database tables: {missing_tables}"
+            )
+
         conn.commit()
-        print(f"Database initialized successfully: {DATABASE}")
-        print("Tables ready: users, courts, bookings")
+
+        print("======================================")
+        print("DATABASE INITIALIZED SUCCESSFULLY")
+        print("Database path:", DATABASE)
+        print("Tables found:", sorted(table_names))
+        print("Default court verified.")
+        print("======================================")
+
     except Exception:
         conn.rollback()
         raise
+
     finally:
         conn.close()
 
